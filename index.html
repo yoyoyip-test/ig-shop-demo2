@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MOOD. 韓系選物小店</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    /* ===== 主題色設定區（以後幫唔同店主換裝，改呢 5 行色碼就得） ===== */
+    :root {
+      --bg-color: #FAF7F2;        /* 奶油米白底色 */
+      --card-bg: #FFFFFF;         /* 卡片純白底 */
+      --primary: #8C7A6B;         /* 主色：溫柔奶茶啡 */
+      --accent: #C9968A;          /* 點綴色：莫蘭迪乾燥玫瑰 */
+      --text-main: #3E362E;       /* 主文字：深朱古力啡 */
+      --text-sub: #8A817C;        /* 副文字：淺灰啡 */
+      --border-soft: #EDE7DF;     /* 極細柔和邊框 */
+    }
+
+    body {
+      font-family: 'Zen Maru Gothic', 'Noto Sans TC', sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      margin: 0;
+      padding: 0 16px 90px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    header {
+      text-align: center;
+      padding: 32px 0 24px;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    header .brand-tag {
+      font-size: 11px;
+      letter-spacing: 3px;
+      color: var(--primary);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 2px;
+    }
+    header p {
+      margin: 8px 0 0;
+      font-size: 13px;
+      color: var(--text-sub);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+      gap: 16px;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .card img {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      object-fit: cover;
+      background: #F2ECE4;
+    }
+    .info {
+      padding: 14px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .title { font-size: 14px; font-weight: 700; margin-bottom: 4px; line-height: 1.4; }
+    .price { color: var(--accent); font-weight: 700; font-size: 15px; margin-bottom: 10px; }
+
+    select.variant-select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      background: var(--bg-color);
+      color: var(--text-main);
+      font-size: 13px;
+      margin-bottom: 10px;
+      outline: none;
+    }
+
+    button {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: opacity 0.2s;
+    }
+    button:active { opacity: 0.8; }
+    .btn-add { background: var(--primary); color: #fff; }
+    .btn-disabled { background: #E6E0D8; color: #A69F98; cursor: not-allowed; }
+
+    /* 底部懸浮購物車 Bar */
+    .cart-bar {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 32px);
+      max-width: 420px;
+      background: var(--text-main);
+      color: #fff;
+      padding: 14px 20px;
+      border-radius: 50px;
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 8px 24px rgba(62, 54, 46, 0.2);
+      box-sizing: border-box;
+      cursor: pointer;
+      z-index: 10;
+    }
+    .cart-bar .count-badge {
+      background: var(--accent);
+      color: #fff;
+      padding: 2px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      margin-right: 8px;
+    }
+
+    /* 彈出視窗 */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(62, 54, 46, 0.45);
+      backdrop-filter: blur(3px);
+      justify-content: center;
+      align-items: flex-end;
+      z-index: 20;
+    }
+    .modal-box {
+      background: #fff;
+      width: 100%;
+      max-width: 460px;
+      max-height: 85vh;
+      overflow-y: auto;
+      border-radius: 24px 24px 0 0;
+      padding: 24px;
+      box-sizing: border-box;
+    }
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border-soft);
+      font-size: 14px;
+    }
+    .qty-ctrl button {
+      width: 26px;
+      height: 26px;
+      padding: 0;
+      border-radius: 50%;
+      background: var(--bg-color);
+      color: var(--text-main);
+      margin: 0 4px;
+    }
+    input, .modal-box select {
+      width: 100%;
+      padding: 11px;
+      margin: 6px 0 14px;
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      box-sizing: border-box;
+      font-size: 14px;
+      background: var(--bg-color);
+    }
+    .btn-wa {
+      background: #25D366;
+      color: #fff;
+      text-decoration: none;
+      display: block;
+      text-align: center;
+      padding: 13px;
+      border-radius: 12px;
+      font-weight: 700;
+      margin-top: 14px;
+    }
+    .btn-cancel { background: transparent; color: var(--text-sub); margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand-tag">Selected Lifestyle</div>
+    <h1>MOOD. 選物小店</h1>
+    <p>現貨即時庫存・自助落單免等覆機</p>
+  </header>
+
+  <div id="loading" style="text-align:center; color:var(--text-sub); margin-top:40px; font-size:14px;">正在為你整理貨架...</div>
+  <div class="grid" id="productGrid"></div>
+
+  <!-- 底部懸浮購物車 -->
+  <div class="cart-bar" id="cartBar" onclick="openCart()">
+    <div><span class="count-badge" id="cartCount">0</span>查看購物車</div>
+    <div style="font-weight:700;" id="cartTotalBar">HK$0</div>
+  </div>
+
+  <!-- 購物車及結帳彈窗 -->
+  <div class="modal" id="cartModal">
+    <div class="modal-box" id="checkoutStep">
+      <h3 style="margin-top:0;">購物車清單</h3>
+      <div id="cartItemsList" style="margin-bottom:16px;"></div>
+      <div style="display:flex; justify-content:space-between; font-weight:700; font-size:16px; margin-bottom:20px;">
+        <span>訂單總額</span>
+        <span style="color:var(--accent);" id="cartTotalModal">HK$0</span>
+      </div>
+
+      <label style="font-size:13px; color:var(--text-sub);">你嘅稱呼（系統會自動為你記低）</label>
+      <input type="text" id="custName" placeholder="例如：陳小姐">
+      <label style="font-size:13px; color:var(--text-sub);">聯絡電話</label>
+      <input type="tel" id="custPhone" placeholder="例如：91234567">
+      <label style="font-size:13px; color:var(--text-sub);">取貨方式</label>
+      <select id="custDelivery">
+        <option value="順豐站／智能櫃到付">順豐站／智能櫃到付</option>
+        <option value="觀塘面交">觀塘地鐵站面交</option>
+      </select>
+
+      <button class="btn-add" style="padding:13px;" id="submitBtn" onclick="submitOrder()">確認落訂</button>
+      <button class="btn-cancel" onclick="closeCart()">繼續選購</button>
+    </div>
+
+    <div class="modal-box" id="successStep" style="display:none; text-align:center;">
+      <h3 style="margin-top:0;">✨ 已為你留貨！</h3>
+      <div id="orderSummary" style="background:var(--bg-color); padding:14px; border-radius:12px; font-size:13px; line-height:1.6; text-align:left;"></div>
+      <p style="font-size:13px; color:var(--text-sub); margin-top:14px;">
+        請於 24 小時內過數：<br><b style="color:var(--text-main);">FPS 轉數快：9123 4567</b><br>
+        過數後撳下面掣 Send 截圖俾店主確認：
+      </p>
+      <a id="waLink" class="btn-wa" target="_blank">💬 WhatsApp 店主確認訂單</a>
+      <button class="btn-cancel" onclick="closeCart()">返回商店</button>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = '貼上你條GAS網址';
+    const SHOP_WHATSAPP = '85291234567';
+
+    let allProducts = [];
+    let cart = [];
+
+    // 載入時自動填返上次記低嘅客人資料
+    window.onload = function() {
+      if (localStorage.getItem('custName')) document.getElementById('custName').value = localStorage.getItem('custName');
+      if (localStorage.getItem('custPhone')) document.getElementById('custPhone').value = localStorage.getItem('custPhone');
+      if (localStorage.getItem('custDelivery')) document.getElementById('custDelivery').value = localStorage.getItem('custDelivery');
+      loadProducts();
+    };
+
+    function loadProducts() {
+      fetch(API_URL)
+        .then(res => res.json())
+        .then(items => {
+          allProducts = items;
+          document.getElementById('loading').style.display = 'none';
+          renderProducts(items);
+        });
+    }
+
+    function renderProducts(items) {
+      const grouped = {};
+      items.forEach(item => {
+        if (!grouped[item.name]) grouped[item.name] = [];
+        grouped[item.name].push(item);
+      });
+
+      const grid = document.getElementById('productGrid');
+      grid.innerHTML = '';
+
+      Object.keys(grouped).forEach((name, idx) => {
+        const variants = grouped[name];
+        const first = variants[0];
+        let optionsHtml = '';
+        variants.forEach(v => {
+          const disabled = v.stock <= 0 ? 'disabled' : '';
+          const stockText = v.stock > 0 ? `(剩 ${v.stock} 件)` : '(已售罄)';
+          optionsHtml += `<option value="${v.id}" ${disabled}>${v.variant} ${stockText}</option>`;
+        });
+
+        const hasAnyStock = variants.some(v => v.stock > 0);
+        grid.innerHTML += `
+          <div class="card">
+            <img src="${first.img}" alt="${name}">
+            <div class="info">
+              <div>
+                <div class="title">${name}</div>
+                <div class="price">HK$${first.price}</div>
+                <select class="variant-select" id="select-${idx}">${optionsHtml}</select>
+              </div>
+              <button class="${hasAnyStock ? 'btn-add' : 'btn-disabled'}"
+                ${hasAnyStock ? `onclick="addToCart('select-${idx}')"` : 'disabled'}>
+                ${hasAnyStock ? '加入購物車' : '全線售罄'}
+              </button>
+            </div>
+          </div>`;
+      });
+    }
+
+    function addToCart(selectId) {
+      const selectedId = document.getElementById(selectId).value;
+      const product = allProducts.find(p => p.id === selectedId);
+      if (!product || product.stock <= 0) { alert('呢個規格暫時缺貨！'); return; }
+
+      const existing = cart.find(c => c.id === product.id);
+      if (existing) {
+        if (existing.qty >= product.stock) { alert('已經達到呢款貨嘅最高庫存量啦！'); return; }
+        existing.qty += 1;
+      } else {
+        cart.push({ ...product, qty: 1 });
+      }
+      updateCartUI();
+    }
+
+    function updateCartUI() {
+      const totalCount = cart.reduce((sum, item) => sum + item.qty, 0);
+      const totalAmount = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+
+      document.getElementById('cartBar').style.display = totalCount > 0 ? 'flex' : 'none';
+      document.getElementById('cartCount').innerText = totalCount;
+      document.getElementById('cartTotalBar').innerText = 'HK$' + totalAmount;
+      document.getElementById('cartTotalModal').innerText = 'HK$' + totalAmount;
+
+      const list = document.getElementById('cartItemsList');
+      list.innerHTML = '';
+      cart.forEach((item, index) => {
+        list.innerHTML += `
+          <div class="cart-item">
+            <div>
+              <div style="font-weight:700;">${item.name}</div>
+              <div style="font-size:12px; color:var(--text-sub);">${item.variant}・HK$${item.price}</div>
+            </div>
+            <div class="qty-ctrl">
+              <button onclick="changeQty(${index}, -1)">-</button>
+              <span>${item.qty}</span>
+              <button onclick="changeQty(${index}, 1)">+</button>
+            </div>
+          </div>`;
+      });
+    }
+
+    function changeQty(index, delta) {
+      const item = cart[index];
+      if (delta > 0 && item.qty >= item.stock) { alert('庫存不足！'); return; }
+      item.qty += delta;
+      if (item.qty <= 0) cart.splice(index, 1);
+      updateCartUI();
+      if (cart.length === 0) closeCart();
+    }
+
+    function openCart() {
+      document.getElementById('checkoutStep').style.display = 'block';
+      document.getElementById('successStep').style.display = 'none';
+      document.getElementById('cartModal').style.display = 'flex';
+    }
+
+    function closeCart() {
+      document.getElementById('cartModal').style.display = 'none';
+    }
+
+    function submitOrder() {
+      const name = document.getElementById('custName').value.trim();
+      const phone = document.getElementById('custPhone').value.trim();
+      const delivery = document.getElementById('custDelivery').value;
+
+      if (!name || !phone) { alert('請填寫稱呼同電話！'); return; }
+
+      // 記低客人資料喺手機，下次自動填好
+      localStorage.setItem('custName', name);
+      localStorage.setItem('custPhone', phone);
+      localStorage.setItem('custDelivery', delivery);
+
+      const btn = document.getElementById('submitBtn');
+      btn.innerText = '正在確認庫存...';
+      btn.disabled = true;
+
+      fetch(API_URL, {
+        method: 'POST',
+        body: JSON.stringify({ items: cart, name, phone, delivery })
+      })
+      .then(res => res.json())
+      .then(res => {
+        btn.innerText = '確認落訂';
+        btn.disabled = false;
+        if (res.success) {
+          document.getElementById('checkoutStep').style.display = 'none';
+          document.getElementById('successStep').style.display = 'block';
+          document.getElementById('orderSummary').innerHTML =
+            `<b>已購商品：</b>${res.summary}<br><b>訂單總額：</b>HK$${res.total}<br><b>取貨方式：</b>${delivery}`;
+
+          const msg = `你好！我喺網頁落咗單：\n商品：${res.summary}\n總額：HK$${res.total}\n姓名：${name}\n電話：${phone}\n取貨：${delivery}\n陣間過數後再 Send 截圖俾你！`;
+          document.getElementById('waLink').href = `https://wa.me/${SHOP_WHATSAPP}?text=${encodeURIComponent(msg)}`;
+
+          cart = [];
+          updateCartUI();
+          loadProducts();
+        } else {
+          alert(res.message);
+        }
+      });
+    }
+  </script>
+</body>
+</html>
